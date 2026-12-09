@@ -8,17 +8,8 @@
 
 <script>
 function myFunction() {
-var win = window.open()
-var url = "https://www.crazygames.com/"
-if (url) {
-var iframe = document.createElement("iframe")
-iframe.style.border = "none";
-iframe.style.width = "100%"
-iframe.style.height = "100%"
-iframe.style.margin = "0";
-iframe.src = url;
-win.document.body.appendChild(iframe);
-}
+  // Open the site directly; CrazyGames may block being embedded in an iframe.
+  window.open("https://www.crazygames.com/", "_blank", "noopener,noreferrer");
 }
 </script>
 <style>
