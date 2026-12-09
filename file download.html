@@ -33,18 +33,93 @@
       color: #1a73e8;
     }
 
-    a:focus-visible {
+    a:focus-visible, button:focus-visible {
       outline: 3px solid #4285f4;
       outline-offset: 3px;
+    }
+
+    .player {
+      margin: 20px 0 28px;
+      padding: 16px;
+      border: 1px solid #dadce0;
+      border-radius: 8px;
+      background: #f8f9fa;
+    }
+
+    .player h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+
+    .player-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .player button {
+      min-height: 36px;
+      padding: 0 14px;
+      border: 1px solid #dadce0;
+      border-radius: 4px;
+      background: white;
+      color: #202124;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .player button:hover {
+      background: #eef2f7;
+    }
+
+    .frame-wrap {
+      width: 100%;
+      height: min(65vh, 620px);
+      min-height: 320px;
+      overflow: hidden;
+      border: 1px solid #dadce0;
+      border-radius: 6px;
+      background: #111;
+    }
+
+    .frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    #playerStatus {
+      margin-bottom: 0;
+      color: #5f6368;
+      font-size: 14px;
+    }
+
+    @media (max-width: 600px) {
+      body { margin-top: 20px; }
+      .frame-wrap { min-height: 260px; }
     }
   </style>
 </head>
 <body>
   <h1>Game Sites</h1>
   <p>
-    Choose a site to open it directly in a new tab. Some sites may require an
-    account, may not work on every device, or may not be available in every region.
+    Choose a site to load it below, or use the buttons to open it in a separate
+    about:blank tab or directly in a new tab. Some sites block iframe embedding;
+    if one does, use the direct link.
   </p>
+
+  <section class="player" aria-labelledby="playerHeading">
+    <h2 id="playerHeading">Game player</h2>
+    <div class="player-actions">
+      <button type="button" id="aboutBlankButton" disabled>Open in about:blank</button>
+      <button type="button" id="directButton" disabled>Open site directly</button>
+    </div>
+    <div class="frame-wrap">
+      <iframe id="gameFrame" title="Selected game site" allow="fullscreen; autoplay; gamepad; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+    <p id="playerStatus" aria-live="polite">Select a site from the list below. Sites that disallow embedding may appear blank.</p>
+  </section>
 
   <ol>
     <li><a href="https://tboi.com/" target="_blank" rel="noopener noreferrer">tboi.com</a></li>
@@ -153,5 +228,55 @@
     <li><a href="https://itch.io/games/tag-multiplayer" target="_blank" rel="noopener noreferrer">itch.io — Multiplayer Games</a></li>
     <li><a href="https://www.poki.com/en/arcade" target="_blank" rel="noopener noreferrer">Poki — Arcade</a></li>
   </ol>
+
+  <script>
+    const gameFrame = document.getElementById("gameFrame");
+    const playerStatus = document.getElementById("playerStatus");
+    const aboutBlankButton = document.getElementById("aboutBlankButton");
+    const directButton = document.getElementById("directButton");
+    let selectedUrl = "";
+    let selectedName = "";
+
+    function selectSite(link) {
+      selectedUrl = link.href;
+      selectedName = link.textContent.trim();
+      gameFrame.src = selectedUrl;
+      aboutBlankButton.disabled = false;
+      directButton.disabled = false;
+      playerStatus.textContent = `Loading ${selectedName}. If it stays blank, the site may block iframe embedding; try opening it directly.`;
+    }
+
+    document.querySelectorAll("ol a").forEach((link) => {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        selectSite(link);
+        document.querySelector(".player").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    directButton.addEventListener("click", () => {
+      if (selectedUrl) window.open(selectedUrl, "_blank", "noopener,noreferrer");
+    });
+
+    aboutBlankButton.addEventListener("click", () => {
+      if (!selectedUrl) return;
+      const popup = window.open("about:blank", "_blank");
+      if (!popup) {
+        playerStatus.textContent = "The new tab was blocked. Allow pop-ups for this page, or use Open site directly.";
+        return;
+      }
+
+      popup.document.title = selectedName;
+      popup.document.documentElement.style.cssText = "width:100%;height:100%;margin:0";
+      popup.document.body.style.cssText = "width:100%;height:100%;margin:0;overflow:hidden;background:#111";
+      const frame = popup.document.createElement("iframe");
+      frame.title = selectedName;
+      frame.src = selectedUrl;
+      frame.allow = "fullscreen; autoplay; gamepad; encrypted-media; picture-in-picture";
+      frame.allowFullscreen = true;
+      frame.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0";
+      popup.document.body.appendChild(frame);
+    });
+  </script>
 </body>
 </html>
