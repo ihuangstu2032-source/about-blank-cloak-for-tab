@@ -1,53 +1,71 @@
-<html>
+<!doctype html>
+<html lang="en">
 <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open CrazyGames</title>
+  <style>
+    .button-16 {
+      background-color: #f8f9fa;
+      border: 1px solid #f8f9fa;
+      border-radius: 4px;
+      color: #3c4043;
+      cursor: pointer;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      height: 36px;
+      line-height: 27px;
+      min-width: 54px;
+      padding: 0 16px;
+      text-align: center;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      white-space: pre;
+    }
+    .button-16:hover {
+      border-color: #dadce0;
+      box-shadow: rgba(0, 0, 0, .1) 0 1px 1px;
+      color: #202124;
+    }
+    .button-16:focus {
+      border-color: #4285f4;
+      outline: none;
+    }
+  </style>
 </head>
 <body>
-<!-- SUBSCRIBE TO IRWINTECH ON YOUTUBE HTTPS://YOUTUBE.COM/C/IRWINTECH -->
+  <button class="button-16" type="button" onclick="openGame()">Open CrazyGames</button>
+  <p>If embedding is blocked, <a href="https://www.crazygames.com/" target="_blank" rel="noopener noreferrer">open CrazyGames in a regular tab</a>.</p>
 
-<button class="button-16" onclick="myFunction()">Press This For Redirect</button>
+  <script>
+    function openGame() {
+      const gameUrl = "https://www.crazygames.com/";
+      const popup = window.open("", "_blank");
 
-<script>
-function myFunction() {
-  var win = window.open("", "_blank");
-  if (!win) return;
+      if (!popup) {
+        alert("Please allow pop-ups for this page, then try again.");
+        return;
+      }
 
-  win.document.open();
-  win.document.write("<!doctype html><html><head><meta charset='utf-8'><title>CrazyGames</title><style>html,body{margin:0;width:100%;height:100%;overflow:hidden}iframe{border:0;width:100%;height:100%;display:block}</style></head><body><iframe src='https://www.crazygames.com/' allow='fullscreen; autoplay; encrypted-media; picture-in-picture' allowfullscreen referrerpolicy='strict-origin-when-cross-origin'></iframe></body></html>");
-  win.document.close();
-}
-</script>
-<style>
+      const frame = popup.document.createElement("iframe");
+      frame.title = "CrazyGames";
+      frame.src = gameUrl;
+      frame.allow = "fullscreen; autoplay; encrypted-media; picture-in-picture";
+      frame.allowFullscreen = true;
+      Object.assign(frame.style, {
+        position: "fixed",
+        inset: "0",
+        width: "100%",
+        height: "100%",
+        border: "0"
+      });
 
-
-.button-16 {
-  background-color: #f8f9fa;
-  border: 1px solid #f8f9fa;
-  border-radius: 4px;
-  color: #3c4043;
-  cursor: pointer;
-  font-family: arial,sans-serif;
-  font-size: 14px;
-  height: 36px;
-  line-height: 27px;
-  min-width: 54px;
-  padding: 0 16px;
-  text-align: center;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: manipulation;
-  white-space: pre;
-}
-
-.button-16:hover {
-  border-color: #dadce0;
-  box-shadow: rgba(0, 0, 0, .1) 0 1px 1px;
-  color: #202124;
-}
-
-.button-16:focus {
-  border-color: #4285f4;
-  outline: none;
-} 
-</style>
+      popup.document.title = "CrazyGames";
+      popup.document.documentElement.style.cssText = "width:100%;height:100%;margin:0";
+      popup.document.body.style.cssText = "width:100%;height:100%;margin:0;overflow:hidden";
+      popup.document.body.appendChild(frame);
+    }
+  </script>
 </body>
 </html>
